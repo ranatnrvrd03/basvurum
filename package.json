@@ -1,13 +1,21 @@
 {
   "name": "basvurum",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "Rana Tanrıverdi",
   "license": "ISC",
-  "description": "AI destekli iş başvuru takip uygulaması"
+  "description": "AI destekli iş başvuru takip uygulaması",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
 }
