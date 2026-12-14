@@ -2,6 +2,10 @@ const request = require("supertest");
 const app = require("../src/app");
 const pool = require("../src/db");
 
+function createApplication(data = { company: "Acme", position: "Junior" }) {
+  return request(app).post("/applications").send(data);
+}
+
 beforeEach(async () => {
   await pool.query("TRUNCATE applications RESTART IDENTITY");
 });
@@ -49,8 +53,8 @@ describe("GET /applications", () => {
   });
 
   test("eklenen başvuruları listeler", async () => {
-    await request(app).post("/applications").send({ company: "Acme", position: "Junior" });
-    await request(app).post("/applications").send({ company: "Globex", position: "Intern" });
+    await createApplication();
+    await createApplication({ company: "Globex", position: "Intern" });
 
     const res = await request(app).get("/applications");
 
@@ -61,7 +65,7 @@ describe("GET /applications", () => {
 
 describe("GET /applications/:id", () => {
   test("var olan başvuruyu döner", async () => {
-    await request(app).post("/applications").send({ company: "Acme", position: "Junior" });
+    await createApplication();
 
     const res = await request(app).get("/applications/1");
 
@@ -79,5 +83,63 @@ describe("GET /applications/:id", () => {
     const res = await request(app).get("/applications/abc");
 
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("PATCH /applications/:id", () => {
+  test("sadece gönderilen alanı günceller", async () => {
+    await createApplication();
+
+    const res = await request(app)
+      .patch("/applications/1")
+      .send({ status: "interview" });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.status).toBe("interview");
+    expect(res.body.company).toBe("Acme");
+  });
+
+  test("olmayan id için 404 döner", async () => {
+    const res = await request(app)
+      .patch("/applications/999")
+      .send({ status: "interview" });
+
+    expect(res.statusCode).toBe(404);
+  });
+
+  test("geçersiz status için 400 döner", async () => {
+    await createApplication();
+
+    const res = await request(app)
+      .patch("/applications/1")
+      .send({ status: "beklemede" });
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  test("boş gövde için 400 döner", async () => {
+    await createApplication();
+
+    const res = await request(app).patch("/applications/1").send({});
+
+    expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("DELETE /applications/:id", () => {
+  test("başvuruyu siler ve 204 döner", async () => {
+    await createApplication();
+
+    const res = await request(app).delete("/applications/1");
+    const after = await request(app).get("/applications/1");
+
+    expect(res.statusCode).toBe(204);
+    expect(after.statusCode).toBe(404);
+  });
+
+  test("olmayan id için 404 döner", async () => {
+    const res = await request(app).delete("/applications/999");
+
+    expect(res.statusCode).toBe(404);
   });
 });
