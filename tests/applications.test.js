@@ -39,3 +39,45 @@ describe("POST /applications", () => {
     expect(res.statusCode).toBe(400);
   });
 });
+
+describe("GET /applications", () => {
+  test("boş tabloda boş dizi döner", async () => {
+    const res = await request(app).get("/applications");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test("eklenen başvuruları listeler", async () => {
+    await request(app).post("/applications").send({ company: "Acme", position: "Junior" });
+    await request(app).post("/applications").send({ company: "Globex", position: "Intern" });
+
+    const res = await request(app).get("/applications");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toHaveLength(2);
+  });
+});
+
+describe("GET /applications/:id", () => {
+  test("var olan başvuruyu döner", async () => {
+    await request(app).post("/applications").send({ company: "Acme", position: "Junior" });
+
+    const res = await request(app).get("/applications/1");
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.company).toBe("Acme");
+  });
+
+  test("olmayan id için 404 döner", async () => {
+    const res = await request(app).get("/applications/999");
+
+    expect(res.statusCode).toBe(404);
+  });
+
+  test("sayı olmayan id için 400 döner", async () => {
+    const res = await request(app).get("/applications/abc");
+
+    expect(res.statusCode).toBe(400);
+  });
+});

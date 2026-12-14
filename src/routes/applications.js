@@ -26,4 +26,28 @@ router.post("/", async (req, res) => {
   res.status(201).json(result.rows[0]);
 });
 
+router.get("/", async (req, res) => {
+  const result = await pool.query(
+    "SELECT * FROM applications ORDER BY applied_at DESC, id DESC"
+  );
+
+  res.json(result.rows);
+});
+
+router.get("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "Geçersiz id" });
+  }
+
+  const result = await pool.query("SELECT * FROM applications WHERE id = $1", [id]);
+
+  if (result.rows.length === 0) {
+    return res.status(404).json({ error: "Başvuru bulunamadı" });
+  }
+
+  res.json(result.rows[0]);
+});
+
 module.exports = router;
