@@ -41,8 +41,11 @@ jobs:
 
       - run: npm ci
 
-      - name: Şemayı yükle
-        run: psql -h localhost -U basvurum_user -d basvurum_test -f db/schema.sql
+      - name: Migration'ları çalıştır
+        run: |
+          for file in db/migrations/*.sql; do
+            psql -h localhost -U basvurum_user -d basvurum_test -v ON_ERROR_STOP=1 -f "$file"
+          done
         env:
           PGPASSWORD: ci_test_password
 

@@ -54,7 +54,7 @@ Veritabanını ve kullanıcıyı oluştur:
 ```bash
 sudo -u postgres psql -c "CREATE USER basvurum_user WITH PASSWORD 'şifren';"
 sudo -u postgres psql -c "CREATE DATABASE basvurum OWNER basvurum_user;"
-psql -h localhost -U basvurum_user -d basvurum -f db/schema.sql
+for file in db/migrations/*.sql; do psql -h localhost -U basvurum_user -d basvurum -v ON_ERROR_STOP=1 -f "$file"; done
 ```
 
 Ortam değişkenleri:
@@ -75,7 +75,7 @@ Testler ayrı bir veritabanında çalışır ve her testten önce tabloyu temizl
 
 ```bash
 sudo -u postgres psql -c "CREATE DATABASE basvurum_test OWNER basvurum_user;"
-psql -h localhost -U basvurum_user -d basvurum_test -f db/schema.sql
+for file in db/migrations/*.sql; do psql -h localhost -U basvurum_user -d basvurum_test -v ON_ERROR_STOP=1 -f "$file"; done
 cp .env.example .env.test
 ```
 
