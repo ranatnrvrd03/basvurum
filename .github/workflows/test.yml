@@ -1,0 +1,49 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: basvurum_user
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: basvurum_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: basvurum_user
+      DB_PASSWORD: ci_test_password
+      DB_NAME: basvurum_test
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Şemayı yükle
+        run: psql -h localhost -U basvurum_user -d basvurum_test -f db/schema.sql
+        env:
+          PGPASSWORD: ci_test_password
+
+      - run: npm test
