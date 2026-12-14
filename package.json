@@ -1,6 +1,6 @@
 {
   "name": "basvurum",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
@@ -9,7 +9,9 @@
     "test": "jest --runInBand"
   },
   "jest": {
-  "setupFiles": ["<rootDir>/tests/setup-env.js"]
+    "setupFiles": [
+      "<rootDir>/tests/setup-env.js"
+    ]
   },
   "keywords": [],
   "author": "Rana Tanrıverdi",
