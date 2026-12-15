@@ -1,5 +1,6 @@
 const express = require("express");
 const applicationsRouter = require("./routes/applications");
+const authRouter = require("./routes/auth");
 
 const app = express();
 
@@ -9,6 +10,7 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/auth", authRouter);
 app.use("/applications", applicationsRouter);
 
 app.use((req, res) => {
