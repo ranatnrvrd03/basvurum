@@ -30,6 +30,7 @@ jobs:
       DB_USER: basvurum_user
       DB_PASSWORD: ci_test_password
       DB_NAME: basvurum_test
+      JWT_SECRET: ci_test_secret
 
     steps:
       - uses: actions/checkout@v5

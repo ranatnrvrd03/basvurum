@@ -1,4 +1,5 @@
 const request = require("supertest");
+const jwt = require("jsonwebtoken");
 const app = require("../src/app");
 const pool = require("../src/db");
 
@@ -54,5 +55,46 @@ describe("POST /auth/register", () => {
       .send({ email: "rana", password: "gizli-sifre-123" });
 
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("POST /auth/login", () => {
+  beforeEach(async () => {
+    await request(app).post("/auth/register").send(user);
+  });
+
+  test("doğru bilgilerle token döner", async () => {
+    const res = await request(app).post("/auth/login").send(user);
+
+    expect(res.statusCode).toBe(200);
+    expect(typeof res.body.token).toBe("string");
+  });
+
+  test("token içinde doğru userId var", async () => {
+    const res = await request(app).post("/auth/login").send(user);
+    const payload = jwt.verify(res.body.token, process.env.JWT_SECRET);
+
+    expect(payload.userId).toBe(1);
+  });
+
+  test("yanlış şifre için 401 döner", async () => {
+    const res = await request(app)
+      .post("/auth/login")
+      .send({ ...user, password: "yanlis-sifre-123" });
+
+    expect(res.statusCode).toBe(401);
+  });
+
+  test("kayıtlı olmayan email ile aynı 401 mesajı döner", async () => {
+    const wrongPassword = await request(app)
+      .post("/auth/login")
+      .send({ ...user, password: "yanlis-sifre-123" });
+
+    const unknownEmail = await request(app)
+      .post("/auth/login")
+      .send({ email: "yok@example.com", password: "gizli-sifre-123" });
+
+    expect(unknownEmail.statusCode).toBe(401);
+    expect(unknownEmail.body.error).toBe(wrongPassword.body.error);
   });
 });

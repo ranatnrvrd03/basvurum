@@ -1,5 +1,6 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const pool = require("../db");
 
 const router = express.Router();
@@ -31,6 +32,30 @@ router.post("/register", async (req, res) => {
 
     throw err;
   }
+});
+
+router.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ error: "email ve password zorunludur" });
+  }
+
+  const result = await pool.query(
+    "SELECT id, password_hash FROM users WHERE email = $1",
+    [email.toLowerCase()]
+  );
+
+  const user = result.rows[0];
+  const passwordOk = user ? await bcrypt.compare(password, user.password_hash) : false;
+
+  if (!passwordOk) {
+    return res.status(401).json({ error: "Email veya şifre hatalı" });
+  }
+
+  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+  res.json({ token });
 });
 
 module.exports = router;
